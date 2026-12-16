@@ -1,0 +1,37 @@
+generator client{
+    provider = "prisma-client-js"
+}
+
+datasource db{
+    provider = "postgresql"
+}
+
+model Map {
+    id          String      @id @default(uuid())
+    slug        String      @unique
+    name        String
+    imageUrl    String
+    characters  Character[]
+    sessions    GameSession[]     
+}
+
+model Character {
+    id      String      @id @default(uuid())
+    name    String
+    targetX Float
+    targetY Float
+    radius  Float       @default(0.05)
+    mapId   String
+    map     Map         @relation(fields: [mapId], references: [id], onDelete: Cascade)
+}
+
+model GameSession {
+    id      String      @id @default(uuid())
+    mapId   String
+    map     Map         @relation(fields: [mapId], references: [id], onDelete: Cascade)
+    startedAt   DateTime    @default(now())
+    finishedAt  DateTime?
+    durationMs  Int?
+    playerName  String?
+    foundCharacterIds   String[]    @default([])
+}
